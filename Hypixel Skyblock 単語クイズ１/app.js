@@ -244,6 +244,24 @@
   }
 
   // クイズの中身を画面に反映
+  // 画像の先読み：開始画面のうちに全問の画像を読み込んでおき、問題を開いたとき一瞬で出るようにする
+  const preloaded = new Map();
+  function preload(srcs) {
+    for (const src of srcs) {
+      if (!src || preloaded.has(src)) continue;
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src;
+      preloaded.set(src, im);                       // 参照を持っておき、メモリ上に残す
+      if (im.decode) im.decode().catch(() => {});   // 表示用の展開も先に済ませる
+    }
+  }
+  function preloadQuiz() {
+    preload([Q.cover]);
+    preload(Q.questions.flatMap(q => q.images || []));
+    preload([Q.pass && Q.pass.image, Q.fail && Q.fail.image]);
+  }
+
   function setQuiz(data) {
     Q = data;
     // 書きかけの問題（問題文や選択肢が空）は本番では出さない
@@ -260,6 +278,7 @@
     $("count").textContent = "問題がまだありません";
     $("count").hidden = Q.questions.length > 0;   // 問題数は表示しない（問題がないときだけ案内）
     $("startBtn").disabled = !Q.questions.length;
+    if (!preview) preloadQuiz();
   }
 
   $("startBtn").addEventListener("click", () => begin([...Q.questions.keys()]));
