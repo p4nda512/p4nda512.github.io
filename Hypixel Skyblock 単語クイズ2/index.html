@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypixel Skyblock 単語クイズ2</title>
+<meta name="claude:search" content="四択クイズのプレイヤーと編集ページ。画像と問題文を見て4つの選択肢から選ぶと、その場で正解・不正解と正解の選択肢がハイライトされ、画像や選択肢に重ならない専用欄に解説が出ます。スクロールなしの1画面レイアウトで、最後にスコアと間違えた問題の復習ができます。別ページのエディタで問題・画像（ドラッグ＆ドロップ）・色・フォントを編集できる、Quizletやクイズジェネレーターのような学習用クイズサイト。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1 id="title">クイズ</h1>
+  <div class="prog" id="progWrap" hidden>
+    <span id="progText">1 / 1</span>
+    <div class="track" id="track" role="group" aria-label="問題の移動"></div>
+  </div>
+  <!-- メニュー（≡）：中断はここから -->
+  <div class="qmenu" id="qMenu" hidden>
+    <button id="qMenuBtn" class="qmenu-btn" type="button" aria-label="メニュー" aria-haspopup="menu" aria-expanded="false">≡</button>
+    <div class="qmenu-pop" id="qMenuPop" role="menu" hidden>
+      <button id="quitBtn" type="button" role="menuitem" class="qmenu-quit">中断する</button>
+    </div>
+  </div>
+</header>
+
+<main id="loading" class="screen loading">読み込み中…</main>
+
+<!-- スタート画面 -->
+<main id="start" class="screen start" hidden>
+  <img id="cover" class="cover" alt="">
+  <p id="desc"></p>
+  <p class="meta" id="count"></p>
+  <button id="startBtn" class="primary">挑戦する</button>
+</main>
+
+<!-- 問題画面 -->
+<main id="play" class="screen play" hidden>
+  <section class="stem">
+    <p id="qText" class="q"></p>
+    <figure id="fig" class="fig"></figure>
+  </section>
+  <section class="side">
+    <ol id="choices" class="choices"></ol>
+    <div id="exp" class="exp" aria-live="polite"></div>
+  </section>
+</main>
+
+<!-- 結果画面 -->
+<main id="result" class="screen result" hidden>
+  <section class="verdict">
+    <h2 id="resTitle" class="rtitle"></h2>
+    <div class="big"><b id="resScore">0</b><span>/ <i id="resTotal">0</i> 問正解</span></div>
+    <div class="meter"><i id="resBar"></i><span id="resLine" class="line"></span></div>
+    <p id="resLineText" class="linetext"></p>
+    <figure id="resFig" class="rfig"><img id="resImg" alt=""></figure>
+    <p id="resMsg" class="rmsg"></p>
+    <div class="row">
+      <button id="retryWrong" class="ghost">復習</button>
+      <button id="retryAll" class="primary">もう一回</button>
+    </div>
+  </section>
+  <section class="rv">
+    <h3>解答一覧</h3>
+    <ol id="review" class="review"></ol>
+  </section>
+</main>
+
+<!-- 画像の拡大表示 -->
+<div id="lb" class="lb" hidden role="dialog" aria-label="画像の拡大表示"><img id="lbImg" alt=""><button id="lbClose" type="button" aria-label="閉じる">✕</button></div>
+
+<footer class="foot" id="foot" hidden>
+  <button id="prevBtn" class="ghost prev" disabled>１つ前へ</button>
+  <button id="nextBtn" class="primary next" disabled>次の問題</button>
+</footer>
+
+<!-- 中断の確認 -->
+<dialog id="quitDlg" class="dlg" aria-labelledby="quitTitle">
+  <p id="quitTitle" class="dlg-title">本当に中断しますか？</p>
+  <p class="dlg-msg">中断すると、以降の問題がすべて不正解となり、正答が表示されます。</p>
+  <div class="dlg-btns">
+    <button id="quitCancel" type="button" class="ghost prev">続ける</button>
+    <button id="quitOk" type="button" class="primary danger">中断する</button>
+  </div>
+</dialog>
+
+<script src="quiz-data.js"></script>
+<script src="design-data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
