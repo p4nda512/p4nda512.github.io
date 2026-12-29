@@ -1,0 +1,275 @@
+/* 色やフォントはエディタの「デザイン」で変えられます（ここは初期値） */
+:root{
+  --bg:#ffffff; --ink:#151821; --sub:#5b6170;
+  --brand:#2357e8; --brand-ink:#ffffff; --brand-text:#2357e8;
+  --q:#151821; --card:#f3f4f7;
+  --choice-bg:#ffffff; --choice-ink:#151821; --line:#dfe2e8;
+  --ok:#0f8a4a; --ok-bg:#e3f6ea; --ng:#d1342b; --ng-bg:#fde7e5;
+  --exp-bg:#f3f4f7; --exp-ink:#151821;
+  --font-title:"M PLUS Rounded 1c",sans-serif;
+  --font-body:"Zen Kaku Gothic New",system-ui,sans-serif;
+  --font-choice:var(--font-body);
+  --font-q:var(--font-body);
+  --font-exp:var(--font-body);
+  /* 文字ごとの太さ（太字のオン／オフ。store.js の applyTheme が設定） */
+  --fw-title:800; --fw-q:700; --fw-choice:500; --fw-exp:400; --fw-body:400;
+  --fs:1; --r:12px;
+  --fs-title:1; --fs-q:1; --fs-choice:1; --fs-exp:1; --fs-body:1;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:calc(16px * var(--fs))/1.6 var(--font-body);
+  height:100dvh;overflow:hidden;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+/* ヘッダー */
+.bar{
+  background:var(--brand);color:var(--brand-ink);
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:10px clamp(14px,3vw,28px);
+}
+.bar h1{margin:0;font:var(--fw-title) calc(clamp(17px,2.2vw,22px) * var(--fs) * var(--fs-title))/1.2 var(--font-title);flex:1 1 auto}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;flex:0 1 380px}
+/* 進捗バー：1問ずつ区切り、押すとその問題へ移動 */
+.track{flex:1;display:flex;gap:3px;align-items:center;height:24px}
+.track button{flex:1;min-width:4px;height:24px;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.track button::before{content:"";position:absolute;left:0;right:0;top:8px;height:8px;border-radius:4px;
+  background:color-mix(in srgb,var(--brand-ink) 30%,transparent);transition:background .2s,top .15s,height .15s}
+/* 解答済みはやや淡い白、今の問題は白（大きさは変えない） */
+.track button.done::before{background:color-mix(in srgb,var(--brand-ink) 65%,transparent)}
+.track button.cur::before{background:var(--brand-ink)}
+/* ホバー（キーボードではフォーカス）で問題番号を表示 */
+.track button::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
+  padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .12s;z-index:10}
+.track button:hover::after,.track button:focus-visible::after{opacity:1}
+.track button:disabled{cursor:default}
+.track button:focus-visible{outline:2px solid var(--brand-ink);outline-offset:1px}
+.score b{font-size:17px}
+
+.screen{padding:clamp(12px,2.2vh,24px) clamp(14px,3vw,28px);max-width:1240px;width:100%;margin:0 auto;min-height:0}
+.loading{display:grid;place-items:center;color:var(--sub)}
+
+/* スタート */
+.start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.cover{max-width:min(640px,100%);flex:0 1 auto;min-height:0;max-height:42dvh;object-fit:contain;border-radius:var(--r)}
+.start p{margin:0;max-width:62ch}
+#desc{font-size:calc(16px * var(--fs) * var(--fs-body));font-weight:var(--fw-body)}
+.meta{color:var(--sub);font-size:14px}
+.edit-link{color:var(--sub);font-size:13px}
+
+.primary,.ghost{min-height:46px;padding:0 28px;border-radius:999px;font-weight:700;border:2px solid var(--brand);
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.primary{background:var(--brand);color:var(--brand-ink)}
+.primary:disabled{opacity:.35;cursor:default}
+.ghost{background:transparent;color:var(--brand-text);border-color:var(--brand-text)}
+
+/* 問題画面：横長は左右、縦長は上下 */
+.play{display:grid;gap:clamp(12px,2vh,22px) clamp(16px,2.5vw,32px);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.stem,.side{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,16px);min-height:0}
+.q{margin:0;font-family:var(--font-q);font-weight:var(--fw-q);font-size:calc(clamp(17px,2.4vh,22px) * var(--fs) * var(--fs-q));line-height:1.5;color:var(--q);white-space:pre-wrap}
+/* 画像：1枚が基本。2枚以上は枠の中に並べる（クリックで拡大） */
+.fig{margin:0;flex:1 1 0;min-height:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);
+  place-items:center;background:var(--card);border-radius:calc(var(--r) + 2px);padding:10px}
+.fig img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:calc(var(--r) / 2);cursor:zoom-in}
+.fig.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fig.n3,.fig.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fig.n3 img:first-child{grid-column:1/-1}
+.fig.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+.play.noimg .fig{display:none}
+.lb{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.85);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.15);color:#fff;font-size:20px}
+.play.noimg .q{font-size:calc(clamp(20px,3.4vh,30px) * var(--fs) * var(--fs-q))}
+
+.choices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.choices button{
+  width:100%;min-height:clamp(46px,7.5vh,64px);text-align:left;
+  display:flex;align-items:center;gap:12px;padding:8px 14px;
+  border:2px solid var(--line);border-radius:var(--r);background:var(--choice-bg);color:var(--choice-ink);
+  font-family:var(--font-choice);font-size:calc(clamp(15px,2.1vh,18px) * var(--fs) * var(--fs-choice));font-weight:var(--fw-choice);line-height:1.35;
+  transition:border-color .15s,background .15s;
+}
+.choices button:not(:disabled):hover{border-color:var(--brand)}
+.choices .no{flex:none;min-width:1.2em;text-align:center;color:var(--choice-ink);opacity:.6;font-weight:700}
+.choices .txt{flex:1}
+.choices button:disabled{cursor:default}
+.choices button.dim{opacity:.5}
+.choices button.ok{border-color:var(--ok);background:var(--ok-bg);opacity:1}
+.choices button.ok .no{color:var(--ok);opacity:1}
+.choices button.ng{border-color:var(--ng);background:var(--ng-bg);opacity:1}
+.choices button.ng .no{color:var(--ng);opacity:1}
+
+/* 解説欄：常に場所を確保し、画像・選択肢には重ならない */
+/* .exp は場所（上端・左端・幅・最低限の高さ）だけを決める。中身の長さで周りのレイアウトは動かない。
+   見た目の枠は .exp-box：上と左は固定のまま、文が長いと下へ伸びる。
+   下のボタン欄にぶつかる場合だけ、app.js が文字を小さくする（--exp-shrink）。 */
+.exp{flex:1 1 0;min-height:5.5em;position:relative;color:var(--exp-ink)}
+.exp-box{position:absolute;top:0;left:0;right:0;min-height:100%;z-index:2;box-sizing:border-box;
+  border-radius:calc(var(--r) + 2px);background:var(--exp-bg);padding:12px 16px;border:2px solid var(--line)}
+.exp .hint{margin:0;color:var(--sub);font-size:14px}
+.exp .exp-head{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.05em}
+.exp .body{margin:0;white-space:pre-wrap;font-family:var(--font-exp);font-weight:var(--fw-exp);font-size:calc(16px * var(--fs) * var(--fs-exp) * var(--exp-shrink,1))}
+
+.ghost:disabled{opacity:.35;cursor:default}
+/* Chroma：問題画面の枠線だけ色を変える（正解・不正解の色はそのまま） */
+:root.chroma .play{--line:var(--chroma)}
+/* 下のボタン：前へ＝左端、中断＝中央、次へ＝右端 */
+.foot{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:10px clamp(14px,3vw,28px);border-top:1px solid var(--line)}
+.foot .prev{justify-self:start}
+.foot .next{justify-self:end}
+.ghost.prev{color:var(--sub);border-color:var(--sub)}
+/* 右上のメニュー（≡）。中断は赤で固定 */
+.qmenu{position:relative;flex:none}
+.qmenu-btn{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--brand-ink);font-size:22px;line-height:1;opacity:.85}
+.qmenu-btn:hover,.qmenu-btn[aria-expanded=true]{background:#ffffff26;opacity:1}
+.qmenu-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:140px;padding:6px;border-radius:10px;background:var(--bg);box-shadow:0 8px 28px #0003;border:1px solid var(--line)}
+.qmenu-quit{width:100%;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;text-align:left;font-weight:700;color:#d1342b}
+.qmenu-quit:hover{background:#d1342b14}
+.primary.danger{background:#d1342b;border-color:#d1342b;color:#fff}
+
+/* 中断の確認ポップアップ */
+.dlg{border:0;border-radius:calc(var(--r) + 6px);padding:24px clamp(20px,4vw,32px);max-width:min(440px,92vw);
+  background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+.dlg::backdrop{background:#0008}
+.dlg-title{margin:0 0 8px;font:800 calc(20px * var(--fs))/1.4 var(--font-title)}
+.dlg-msg{margin:0 0 20px;color:var(--sub);line-height:1.7}
+.dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+/* 縦長画面（スマホなど） */
+@media (max-aspect-ratio:1/1),(max-width:720px){
+  .play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  /* 解説は内容に合わせて伸び、その分画像が縮む */
+  .side .exp{flex:none;min-height:clamp(5.5em,15dvh,8em);max-height:40dvh}
+  .choices{grid-template-columns:1fr 1fr;gap:8px}
+  .choices button{min-height:clamp(44px,6.5dvh,58px);padding:6px 10px;gap:8px;font-size:calc(15px * var(--fs) * var(--fs-choice))}
+}
+
+/* ===== PC版レイアウトの候補（エディタの「デザイン → PC版のレイアウト」で選択） =====
+   a: 標準（左に問題・画像、右に選択肢・解説。画面いっぱいに広げる）
+   b: コンパクト（aと同じ並びで、中身の大きさに合わせて中央に寄せる）
+   c: 上下（上に問題・画像、下に選択肢2×2と解説を横並び）
+   d: 画像左（左に画像だけ、右に問題文・選択肢・解説）
+   e: 問題文が上（上に問題文、下の左右に画像と選択肢・解説）
+   f: 画像左・解説左下（Dの解説を画像の下へ）
+   g: 問題文が上・解説左下（Eの解説を画像の下へ）
+   h: カード（Bを1枚のカードにまとめ、解説は下に横長）
+   i: 3列（問題文が上、下に画像・選択肢・解説を3列） */
+@media (min-aspect-ratio:1001/1000) and (min-width:721px){
+  /* b〜e 共通：画像の枠を画像に合わせ、解説欄も中身の高さにする */
+  :root:not([data-layout=a]) .fig{flex:none;grid-auto-rows:auto;padding:14px}
+  :root:not([data-layout=a]):not([data-layout=c]) .fig img{max-height:50dvh}
+  :root:not([data-layout=a]) .exp{flex:none;min-height:5em;max-height:30dvh}
+  :root:not([data-layout=a]) .play{max-width:1120px;align-content:center}
+
+  /* b：コンパクト */
+  :root[data-layout=b] .stem,:root[data-layout=b] .side{justify-content:center}
+
+  /* c：上下 */
+  :root[data-layout=c] .play{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,auto) auto;grid-template-areas:"q q" "fig fig" "ch exp"}
+  :root[data-layout=c] .stem,:root[data-layout=c] .side{display:contents}
+  :root[data-layout=c] .q{grid-area:q;text-align:center}
+  :root[data-layout=c] .fig{grid-area:fig;justify-self:center;max-width:100%;min-height:0}
+  :root[data-layout=c] .fig img{max-height:34dvh}
+  :root[data-layout=c] .choices{grid-area:ch;grid-template-columns:1fr 1fr;align-content:start}
+  :root[data-layout=c] .exp{grid-area:exp;align-self:stretch;max-height:none}
+
+  /* d：画像左・問題文右 */
+  :root[data-layout=d] .play{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto;grid-template-areas:"fig q" "fig ch" "fig exp"}
+  :root[data-layout=d] .stem,:root[data-layout=d] .side{display:contents}
+  :root[data-layout=d] .q{grid-area:q}
+  :root[data-layout=d] .fig{grid-area:fig;align-self:center}
+  :root[data-layout=d] .choices{grid-area:ch}
+  :root[data-layout=d] .exp{grid-area:exp;align-self:start;width:100%}
+  :root[data-layout=d] .play.noimg{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "ch" "exp";max-width:760px}
+
+  /* e：問題文が上 */
+  :root[data-layout=e] .play{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto;grid-template-areas:"q q" "fig ch" "fig exp"}
+  :root[data-layout=e] .stem,:root[data-layout=e] .side{display:contents}
+  :root[data-layout=e] .q{grid-area:q;padding-bottom:clamp(8px,1.6vh,14px);border-bottom:2px solid var(--line);
+    font-size:calc(clamp(19px,2.8vh,26px) * var(--fs) * var(--fs-q))}
+  :root[data-layout=e] .fig{grid-area:fig;align-self:center}
+  :root[data-layout=e] .choices{grid-area:ch}
+  :root[data-layout=e] .exp{grid-area:exp;align-self:start;width:100%}
+  :root[data-layout=e] .play.noimg{grid-template-areas:"q q" "ch exp"}
+
+  /* f〜i 共通：問題文・画像・選択肢・解説を個別に配置 */
+  :root:is([data-layout=f],[data-layout=g],[data-layout=h],[data-layout=i]) .stem,
+  :root:is([data-layout=f],[data-layout=g],[data-layout=h],[data-layout=i]) .side{display:contents}
+  :root:is([data-layout=f],[data-layout=g],[data-layout=h],[data-layout=i]) .q{grid-area:q}
+  :root:is([data-layout=f],[data-layout=g],[data-layout=h],[data-layout=i]) .fig{grid-area:fig}
+  :root:is([data-layout=f],[data-layout=g],[data-layout=h],[data-layout=i]) .choices{grid-area:ch;align-self:start}
+  :root:is([data-layout=f],[data-layout=g],[data-layout=h],[data-layout=i]) .exp{grid-area:exp;align-self:start;width:100%}
+
+  /* f：画像左・解説左下 */
+  :root[data-layout=f] .play{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto;
+    grid-template-areas:"fig q" "fig ch" "exp ch"}
+  :root[data-layout=f] .fig{align-self:end}
+  :root[data-layout=f] .play.noimg{grid-template-areas:"exp q" "exp ch"}
+
+  /* g：問題文が上・解説左下 */
+  :root[data-layout=g] .play{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto;
+    grid-template-areas:"q q" "fig ch" "exp ch"}
+  :root[data-layout=g] .q{padding-bottom:clamp(8px,1.6vh,14px);border-bottom:2px solid var(--line);font-size:calc(clamp(19px,2.8vh,26px) * var(--fs) * var(--fs-q))}
+  :root[data-layout=g] .play.noimg{grid-template-areas:"q q" "exp ch"}
+
+  /* h：カード */
+  :root[data-layout=h] .play{max-width:1040px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto;
+    grid-template-areas:"q q" "fig ch" "exp exp";background:var(--card);border-radius:calc(var(--r) * 1.5 + 4px);
+    padding:clamp(16px,3vh,28px) clamp(18px,2.5vw,32px);align-self:center;margin-block:auto;height:fit-content;max-height:100%}
+  :root[data-layout=h] .screen.play{margin-inline:auto}
+  :root[data-layout=h] .fig{background:var(--bg);align-self:center}
+  :root[data-layout=h] .exp{min-height:4.5em}
+  :root[data-layout=h] .exp-box{background:var(--bg)}
+  :root[data-layout=h] .play.noimg{grid-template-areas:"q q" "ch ch" "exp exp"}
+
+  /* i：3列 */
+  :root[data-layout=i] .play{max-width:1240px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr);grid-template-rows:auto auto;
+    grid-template-areas:"q q q" "fig ch exp"}
+  :root[data-layout=i] .q{text-align:center;font-size:calc(clamp(19px,2.8vh,26px) * var(--fs) * var(--fs-q))}
+  :root[data-layout=i] .fig{align-self:start}
+  :root[data-layout=i] .exp{align-self:stretch;max-height:none}
+  :root[data-layout=i] .play.noimg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"q q" "ch exp"}
+}
+
+/* 結果（合格・不合格）：横長は左右、縦長は上下 */
+.result{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vh,22px) clamp(16px,2.5vw,32px)}
+.verdict{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.2vh,12px);text-align:center;min-height:0}
+.rtitle{margin:0;font:var(--fw-title) calc(clamp(26px,5vh,44px) * var(--fs) * var(--fs-title))/1.15 var(--font-title);color:var(--ok)}
+.result.fail .rtitle{color:var(--ng)}
+.big{display:flex;align-items:baseline;gap:10px;font-family:var(--font-title)}
+.big b{font-size:clamp(36px,7.5vh,72px);line-height:1;color:var(--brand-text)}
+.big span{font-size:18px;font-weight:800}.big i{font-style:normal}
+.meter{position:relative;width:min(460px,100%);height:12px;border-radius:12px;background:var(--card);flex:none}
+.meter i{display:block;height:100%;width:0;border-radius:12px;background:var(--ok);transition:width .6s}
+.result.fail .meter i{background:var(--ng)}
+.meter .line{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.linetext{margin:0;font-size:13px;color:var(--sub)}
+.rfig{margin:0;flex:1 1 0;min-height:0;width:100%;display:flex;justify-content:center}
+.rfig img{max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--r)}
+.rmsg{margin:0;white-space:pre-wrap;max-width:52ch;font-size:calc(16px * var(--fs) * var(--fs-body));font-weight:var(--fw-body)}
+.rv{display:flex;flex-direction:column;min-height:0}
+.rv h3{margin:0 0 8px;font-size:15px;color:var(--sub)}
+.review{list-style:none;margin:0;padding:0;flex:1 1 0;min-height:0;overflow:auto;
+  display:flex;flex-direction:column;gap:6px}
+@media (max-aspect-ratio:1/1),(max-width:720px){
+  .result{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .rv{height:clamp(90px,24dvh,200px)}
+  .rv h3{display:none}
+}
+.review li{display:flex;gap:10px;padding:8px 12px;border-radius:calc(var(--r) - 2px);background:var(--card);font-size:14px;align-items:baseline}
+.review .m{flex:none;font-weight:800}
+.review .m.ok{color:var(--ok)}.review .m.ng{color:var(--ng)}
+.review .a{color:var(--sub);flex:none;max-width:40%;text-align:right;margin-left:auto}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
