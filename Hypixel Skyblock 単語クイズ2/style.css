@@ -61,6 +61,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .cover{max-width:min(640px,100%);flex:0 1 auto;min-height:0;max-height:42dvh;object-fit:contain;border-radius:var(--r)}
 .start p{margin:0;max-width:62ch}
 #title,#desc,.rtitle,.rmsg{white-space:pre-wrap}
+.ln{display:block}
+/* 揃え方の指定がある文章は横幅いっぱい（上限あり）にして、その中で左・中央・右に揃える */
+#desc.aligned,.rmsg.aligned{align-self:stretch;width:100%;margin-inline:auto}
 #desc{font-size:calc(16px * var(--fs) * var(--fs-body));font-weight:var(--fw-body)}
 .meta{color:var(--sub);font-size:14px}
 .edit-link{color:var(--sub);font-size:13px}
@@ -89,12 +92,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.15);color:#fff;font-size:20px}
 .play.noimg .q{font-size:calc(clamp(20px,3.4vh,30px) * var(--fs) * var(--fs-q))}
 
-.choices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.choices{list-style:none;margin:0;padding:0;display:grid;align-content:start;gap:calc(10px * var(--ch-s,1))}
 .choices button{
-  width:100%;min-height:clamp(46px,7.5vh,64px);text-align:left;
-  display:flex;align-items:center;gap:12px;padding:8px 14px;
+  width:100%;min-height:calc(clamp(46px,7.5vh,64px) * var(--ch-s,1));text-align:left;
+  display:flex;align-items:center;gap:calc(12px * var(--ch-s,1));padding:calc(8px * var(--ch-s,1)) calc(14px * var(--ch-s,1));
   border:2px solid var(--line);border-radius:var(--r);background:var(--choice-bg);color:var(--choice-ink);
-  font-family:var(--font-choice);font-size:calc(clamp(15px,2.1vh,18px) * var(--fs) * var(--fs-choice));font-weight:var(--fw-choice);line-height:1.35;
+  font-family:var(--font-choice);font-size:calc(clamp(15px,2.1vh,18px) * var(--fs) * var(--fs-choice) * var(--ch-s,1));font-weight:var(--fw-choice);line-height:1.35;
   transition:border-color .15s,background .15s;
 }
 .choices button:not(:disabled):hover{border-color:var(--brand)}
@@ -148,8 +151,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
   .play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   /* 解説は内容に合わせて伸び、その分画像が縮む */
   .side .exp{flex:none;min-height:clamp(5.5em,15dvh,8em);max-height:40dvh}
-  .choices{grid-template-columns:1fr 1fr;gap:8px}
-  .choices button{min-height:clamp(44px,6.5dvh,58px);padding:6px 10px;gap:8px;font-size:calc(15px * var(--fs) * var(--fs-choice))}
+  .choices{grid-template-columns:1fr 1fr;gap:calc(8px * var(--ch-s,1))}
+  .choices button{min-height:calc(clamp(44px,6.5dvh,58px) * var(--ch-s,1));padding:calc(6px * var(--ch-s,1)) calc(10px * var(--ch-s,1));gap:calc(8px * var(--ch-s,1));font-size:calc(15px * var(--fs) * var(--fs-choice) * var(--ch-s,1))}
 }
 
 /* ===== PC版レイアウトの候補（エディタの「デザイン → PC版のレイアウト」で選択） =====
@@ -202,6 +205,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
   :root[data-layout=e] .choices{grid-area:ch}
   :root[data-layout=e] .exp{grid-area:exp;align-self:start;width:100%}
   :root[data-layout=e] .play.noimg{grid-template-areas:"q q" "ch exp"}
+  /* e：問題文の位置は上からの距離で固定（画像や問題文の長さで動かない）。画像枠は画像によらず一定の大きさ */
+  /* 位置はどれも問題画面の上端からの距離（画面の高さの%）。
+     問題文：下端（下線）を固定し、文は下に揃える。解説欄：上端を固定（選択肢には重ならない） */
+  :root[data-layout=e] .play{--rg:clamp(12px,2vh,22px);row-gap:var(--rg);align-content:start;
+    grid-template-rows:calc(var(--q-b,12) * 1dvh) minmax(calc((var(--exp-top,50) - var(--q-b,12)) * 1dvh - 2 * var(--rg)),auto) auto}
+  :root[data-layout=e] .q{display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:0}
+  :root[data-layout=e] .play .fig{align-self:start;height:calc(var(--fig-h,46) * 1dvh);grid-auto-rows:minmax(0,1fr);padding:10px}
+  :root[data-layout=e] .play .fig img{max-height:100%;max-width:100%;min-height:0;min-width:0}
+  :root[data-layout=e] .choices{align-self:start;align-content:start}
 
   /* f〜i 共通：問題文・画像・選択肢・解説を個別に配置 */
   :root:is([data-layout=f],[data-layout=g],[data-layout=h],[data-layout=i]) .stem,

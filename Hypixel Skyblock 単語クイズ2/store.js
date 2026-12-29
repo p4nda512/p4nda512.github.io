@@ -69,6 +69,22 @@ window.QuizStore = (() => {
     return { content, design };
   }
 
+  // 行頭の <left> <center> <right> で、その行の揃え方を指定できる
+  const ALIGN_RE = /^\s*<(left|center|right)>\s*/i;
+  function plain(text) { return String(text || "").split("\n").map(l => l.replace(ALIGN_RE, "")).join("\n"); }
+  function setAligned(el, text) {
+    el.replaceChildren();
+    let any = false;
+    for (const line of String(text || "").split("\n")) {
+      const m = ALIGN_RE.exec(line), s = document.createElement("span");
+      s.className = "ln";
+      if (m) { s.style.textAlign = m[1].toLowerCase(); any = true; }
+      s.textContent = (m ? line.slice(m[0].length) : line) || "\u200b";   // 空行も高さを保つ
+      el.append(s);
+    }
+    el.classList.toggle("aligned", any);
+  }
+
   // ---- 読み込み・保存 ----
   // 公開ページ（index.html）が使うのは、同じフォルダの quiz-data.js と design-data.js だけ
   function loadFiles() { return normalize(fileData()); }
@@ -228,7 +244,8 @@ window.QuizStore = (() => {
   const BOLDS = { boldTitle: ["--fw-title", 800, 400], boldQ: ["--fw-q", 700, 400], boldChoice: ["--fw-choice", 700, 500], boldExp: ["--fw-exp", 700, 400], boldBody: ["--fw-body", 700, 400] };
   // 初期値（↺ボタンで戻す値）：スタンダードのデザイン＋文字の大きさはすべて100%
   const defaultTheme = () => Object.assign({}, PRESETS["スタンダード"], { chroma: false, chromaSat: 50, chromaSatMax: 90, chromaLight: 45, chromaLightMax: 75, sizeTitle: 1, sizeQ: 1, sizeChoice: 1, sizeExp: 1, sizeBody: 1,
-    boldTitle: true, boldQ: true, boldChoice: false, boldExp: false, boldBody: false });
+    boldTitle: true, boldQ: true, boldChoice: false, boldExp: false, boldBody: false,
+    choiceSize: 1, qBottom: 12, expTop: 50, figH: 46 });
 
   function applyTheme(t, el = document.documentElement) {
     if (!t) return;
@@ -244,6 +261,10 @@ window.QuizStore = (() => {
     for (const [k, v] of Object.entries(SIZES)) el.style.setProperty(v, t[k] || 1);
     for (const [k, [v, on, off]] of Object.entries(BOLDS)) el.style.setProperty(v, t[k] ? on : off);
     el.style.setProperty("--r", (t.radius ?? 12) + "px");
+    el.style.setProperty("--q-b", t.qBottom ?? 12);     // レイアウトE：問題文の下端の位置（画面の高さの%）
+    el.style.setProperty("--exp-top", t.expTop ?? 50);  // レイアウトE：解説欄の上端の位置（画面の高さの%）
+    el.style.setProperty("--fig-h", t.figH ?? 46);    // レイアウトE：画像枠の高さ（画面の高さの%）
+    el.style.setProperty("--ch-s", t.choiceSize ?? 1);   // 選択肢のボックスの大きさ（高さ・余白・文字をまとめて拡大縮小）
     el.style.colorScheme = isDark(t.bg) ? "dark" : "light";
   }
   function isDark(hex) {
@@ -315,5 +336,5 @@ window.QuizStore = (() => {
   // メッセージの {正解数} などを置き換える
   const fill = (text, v) => String(text || "").replace(/\{(正解数|問題数|正答率|合格ライン|合格に必要な数)\}/g, (m, k) => (k in v ? v[k] : m));
 
-  return { load, save, clear, putImage, applyTheme, normalize, passNeed, fill, FIELDS, LAYOUTS, SIZES, BOLDS, defaultTheme, PAGE_DEFAULTS, DEFAULT_LAYOUT: "e", DEFAULT_PASS_RATE: 70, FONTS, SYSTEM_FONTS, fontStack, PRESETS, hasClaude, clone, fileData, loadFiles, splitDesign, DESIGN_KEYS };
+  return { load, save, clear, putImage, applyTheme, normalize, passNeed, fill, FIELDS, LAYOUTS, SIZES, BOLDS, defaultTheme, PAGE_DEFAULTS, DEFAULT_LAYOUT: "e", DEFAULT_PASS_RATE: 70, FONTS, SYSTEM_FONTS, fontStack, PRESETS, hasClaude, clone, fileData, loadFiles, plain, setAligned, splitDesign, DESIGN_KEYS };
 })();

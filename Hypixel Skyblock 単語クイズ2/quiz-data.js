@@ -149,8 +149,7 @@ window.QUIZ = {
     },
     {
       "images": [
-        "images/img-1n9s05z12ue6fp.png",
-        "images/img-1gi98zwfjiglq.png"
+        "images/img-1n9s05z12ue6fp.png"
       ],
       "question": "AOTJのアビリティ\n\"Parley\"",
       "choices": [
@@ -250,8 +249,7 @@ window.QUIZ = {
     },
     {
       "images": [
-        "images/img-o9ft6x17dpotz.png",
-        "images/img-909iy411f3lz0.png"
+        "images/img-o9ft6x17dpotz.png"
       ],
       "question": "Spooky Festivalのモブ\n\"Wraith\"",
       "choices": [
@@ -279,8 +277,7 @@ window.QUIZ = {
     },
     {
       "images": [
-        "images/img-kymyklm88v21.png",
-        "images/img-w6evlz4lvao9.png"
+        "images/img-kymyklm88v21.png"
       ],
       "question": "Spooky Fishingのドロップ品、Lucky Hoofの\n\"Hoof\"",
       "choices": [

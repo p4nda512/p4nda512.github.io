@@ -35,12 +35,19 @@ window.QUIZ_DESIGN = {
     "sizeTitle": 1,
     "sizeQ": 1.25,
     "sizeChoice": 1.2,
-    "sizeExp": 0.9,
+    "sizeExp": 0.95,
     "sizeBody": 1.25,
     "boldTitle": true,
     "boldQ": true,
     "boldChoice": true,
     "boldExp": false,
-    "boldBody": false
+    "boldBody": false,
+    "choiceSize": 0.9,
+    "qBottom": 15,
+    "expTop": 48.5,
+    "figH": 63,
+    "qTop": 6,
+    "choiceH": 0.9,
+    "choiceGap": 10
   }
 };

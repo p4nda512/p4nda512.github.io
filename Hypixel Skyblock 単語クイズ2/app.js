@@ -211,8 +211,8 @@
     const pct = total ? Math.round((sc / total) * 100) : 0;
     const vars = { 正解数: sc, 問題数: total, 正答率: pct, 合格ライン: Q.passRate, 合格に必要な数: need };
     $("result").classList.toggle("fail", !passed);
-    $("resTitle").textContent = QuizStore.fill(pg.title, vars);
-    $("resMsg").textContent = QuizStore.fill(pg.message, vars);
+    QuizStore.setAligned($("resTitle"), QuizStore.fill(pg.title, vars));
+    QuizStore.setAligned($("resMsg"), QuizStore.fill(pg.message, vars));
     $("resMsg").hidden = !pg.message.trim();
     $("resFig").hidden = !pg.image;
     if (pg.image) { if ($("resImg").getAttribute("src") !== pg.image) $("resImg").src = pg.image; }
@@ -268,9 +268,9 @@
     if (!preview) Q.questions = Q.questions.filter(q => q.question.trim() && q.choices.every(c => c.trim()));
     QuizStore.applyTheme(Q.theme);
     document.documentElement.dataset.layout = Q.layout;
-    document.title = Q.title.replace(/\s*\n\s*/g, " ");
-    $("title").textContent = Q.title;
-    $("desc").textContent = Q.description;
+    document.title = QuizStore.plain(Q.title).replace(/\s*\n\s*/g, " ");
+    QuizStore.setAligned($("title"), Q.title);
+    QuizStore.setAligned($("desc"), Q.description);
     $("desc").hidden = !Q.description;
     const cover = $("cover");
     if (Q.cover) { cover.hidden = false; if (cover.getAttribute("src") !== Q.cover) cover.src = Q.cover; }
