@@ -136,6 +136,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .qmenu-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:140px;padding:6px;border-radius:10px;background:var(--bg);box-shadow:0 8px 28px #0003;border:1px solid var(--line)}
 .qmenu-quit{width:100%;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;text-align:left;font-weight:700;color:#d1342b}
 .qmenu-quit:hover{background:#d1342b14}
+.prog-mini{display:none}
+/* スマホ版：タイトルは1行に省略、≡ は右上。ポップアップは画面の中に収め、プログレスバーはその中に表示 */
+@media (max-aspect-ratio:1/1),(max-width:720px){
+  .bar{flex-wrap:nowrap;gap:10px}
+  .bar h1{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qmenu{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .qmenu[hidden]{display:none}
+  .prog-mini{display:inline;font-size:13px;opacity:.9;white-space:nowrap}
+  .qmenu-pop{position:fixed;left:10px;right:10px;min-width:0;max-width:none}
+  .qmenu-pop .prog{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px 8px 10px;margin-bottom:4px;border-bottom:1px solid var(--line);color:var(--ink);flex:none}
+  .qmenu-pop .prog[hidden]{display:none}
+  .qmenu-pop .track{height:30px}
+  .qmenu-pop .track button{height:30px}
+  .qmenu-pop .track button::before{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+  .qmenu-pop .track button.done::before{background:color-mix(in srgb,var(--brand) 55%,transparent)}
+  .qmenu-pop .track button.cur::before{background:var(--brand)}
+  .qmenu-pop .track button::after{top:auto;bottom:calc(100% + 4px)}
+}
 .primary.danger{background:#d1342b;border-color:#d1342b;color:#fff}
 
 /* 中断の確認ポップアップ */
@@ -286,3 +304,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offs
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 試験的：選択肢を2×2の大きなタイルにする（デザイン →「選択肢」→ 見た目）。PC版（横長の画面）だけ =====
+   色・枠・番号は通常の選択肢と同じ。並びと大きさ、文字の大きさ（タイルの文字）だけ変える。スマホ版はもともと2×2なので変えない */
+@media (min-aspect-ratio:1001/1000) and (min-width:721px){
+  :root.tiles .play .choices{grid-template-columns:1fr 1fr;gap:calc(10px * var(--ch-s,1))}
+  :root.tiles .choices button{
+    min-height:calc(clamp(72px,12vh,120px) * var(--ch-s,1));padding:calc(12px * var(--ch-s,1)) calc(14px * var(--ch-s,1));
+    font-size:calc(clamp(15px,2.1vh,18px) * var(--fs) * var(--fs-tile,1) * var(--ch-s,1))}
+}

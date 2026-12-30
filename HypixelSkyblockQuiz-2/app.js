@@ -92,7 +92,7 @@
     const pick = S.picks[S.idx];
     const done = pick !== null;
 
-    $("progText").textContent = `${S.idx + 1} / ${S.order.length}`;
+    $("progText").textContent = $("progMini").textContent = `${S.idx + 1} / ${S.order.length}`;
     renderTrack();
 
     $("qText").textContent = q.question;
@@ -285,10 +285,22 @@
   $("nextBtn").addEventListener("click", next);
   $("prevBtn").addEventListener("click", prev);
   // 中断：確認してから結果へ（以降の問題は不正解扱い）
+  // スマホ版（縦長の画面）：上のプログレスバーはメニュー（≡）の中に移す
+  const phone = matchMedia("(max-aspect-ratio:1/1),(max-width:720px)");
+  function placeProg() {
+    if (phone.matches) $("qMenuPop").prepend($("progWrap"));
+    else $("qMenu").before($("progWrap"));
+    document.documentElement.classList.toggle("phone", phone.matches);
+  }
+  placeProg();
+  phone.addEventListener("change", placeProg);
+  $("track").addEventListener("click", e => { if (phone.matches && e.target.closest("button:not(:disabled)")) setTimeout(closeMenu); });   // 移動したらメニューを閉じる
   function closeMenu() { $("qMenuPop").hidden = true; $("qMenuBtn").setAttribute("aria-expanded", "false"); }
   $("qMenuBtn").addEventListener("click", e => {
     e.stopPropagation();
     const open = $("qMenuPop").hidden;
+    if (open && phone.matches) $("qMenuPop").style.top = Math.round(document.querySelector(".bar").getBoundingClientRect().bottom + 6) + "px";
+    else $("qMenuPop").style.top = "";
     $("qMenuPop").hidden = !open; $("qMenuBtn").setAttribute("aria-expanded", String(open));
   });
   document.addEventListener("click", e => { if (!$("qMenu").contains(e.target)) closeMenu(); });

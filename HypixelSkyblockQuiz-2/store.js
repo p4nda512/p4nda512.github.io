@@ -245,7 +245,7 @@ window.QuizStore = (() => {
   // 初期値（↺ボタンで戻す値）：スタンダードのデザイン＋文字の大きさはすべて100%
   const defaultTheme = () => Object.assign({}, PRESETS["スタンダード"], { chroma: false, chromaSat: 50, chromaSatMax: 90, chromaLight: 45, chromaLightMax: 75, sizeTitle: 1, sizeQ: 1, sizeChoice: 1, sizeExp: 1, sizeBody: 1,
     boldTitle: true, boldQ: true, boldChoice: false, boldExp: false, boldBody: false,
-    choiceSize: 1, qBottom: 12, expTop: 50, figH: 46 });
+    choiceSize: 1, choiceTiles: false, sizeTile: 1, qBottom: 12, expTop: 50, figH: 46 });
 
   function applyTheme(t, el = document.documentElement) {
     if (!t) return;
@@ -264,7 +264,9 @@ window.QuizStore = (() => {
     el.style.setProperty("--q-b", t.qBottom ?? 12);     // レイアウトE：問題文の下端の位置（画面の高さの%）
     el.style.setProperty("--exp-top", t.expTop ?? 50);  // レイアウトE：解説欄の上端の位置（画面の高さの%）
     el.style.setProperty("--fig-h", t.figH ?? 46);    // レイアウトE：画像枠の高さ（画面の高さの%）
-    el.style.setProperty("--ch-s", t.choiceSize ?? 1);   // 選択肢のボックスの大きさ（高さ・余白・文字をまとめて拡大縮小）
+    el.style.setProperty("--ch-s", t.choiceSize ?? 1);
+    el.classList.toggle("tiles", !!t.choiceTiles);
+    el.style.setProperty("--fs-tile", t.sizeTile ?? 1);    // タイルのときの選択肢の文字の大きさ        // 試験的：選択肢を2×2の色付きタイルにする   // 選択肢のボックスの大きさ（高さ・余白・文字をまとめて拡大縮小）
     el.style.colorScheme = isDark(t.bg) ? "dark" : "light";
   }
   function isDark(hex) {
